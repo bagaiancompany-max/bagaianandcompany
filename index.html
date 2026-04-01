@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BAGAIAN & CO. (PVT-LTD) | Precision Engineering Intelligence</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,700&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-paper: #fefaf6;
+            --ink: #0a0a0a;
+            --muted-ink: #4a4a4a;
+            --magazine-red: #c41e3a;
+            --border-color: #1a1a1a;
+            --accent-gold: #b8860b;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Newsreader', serif;
+            color: var(--ink);
+            background-color: var(--bg-paper);
+            line-height: 1.75;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        h1, h2, h3, h4, h5 {
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+        }
+
+        .mono { 
+            font-family: 'IBM Plex Mono', monospace; 
+            font-size: 0.65rem; 
+            letter-spacing: 0.1em; 
+            text-transform: uppercase; 
+            font-weight: 500;
+        }
+
+        .mono-sm {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.7rem;
+            letter-spacing: 0.05em;
+        }
+
+        /* Time-style Cover Frame */
+        .time-cover-frame {
+            border: 12px solid var(--magazine-red);
+            padding: 0;
+            position: relative;
+            background: #fff;
+        }
+
+        @media (min-width: 768px) {
+            .time-cover-frame {
+                border-width: 20px;
+            }
+        }
+
+        /* Editorial Lines */
+        .section-divider {
+            height: 3px;
+            background: linear-gradient(to right, var(--ink) 0%, var(--ink) 33%, transparent 33%);
+            margin: 3rem 0;
+        }
+
+        .section-divider-full {
+            height: 2px;
+            background-color: var(--ink);
+            margin: 2rem 0;
+        }
+
+        /* Section Header */
+        .editorial-header {
+            border-top: 2px solid var(--ink);
+            border-bottom: 2px solid var(--ink);
+            padding: 1rem 0;
+            margin-bottom: 2.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        /* Drop Cap */
+        .drop-cap::first-letter {
+            float: left;
+            font-family: 'Playfair Display', serif;
+            font-size: 5.5rem;
+            line-height: 0.65;
+            padding-right: 0.75rem;
+            padding-top: 0.25rem;
+            font-weight: 900;
+            color: var(--ink);
+        }
+
+        /* Buttons */
+        .btn-primary {
+            background-color: var(--ink);
+            color: #fff;
+            padding: 1rem 2rem;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            border: 2px solid var(--ink);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-block;
+            text-decoration: none;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--magazine-red);
+            border-color: var(--magazine-red);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--ink);
+            padding: 1rem 2rem;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            border: 2px solid var(--ink);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-block;
+            text-decoration: none;
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--ink);
+            color: #fff;
+        }
+
+        /* Pull Quote */
+        .pull-quote {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.25rem;
+            line-height: 1.2;
+            font-style: italic;
+            color: var(--ink);
+            margin: 3rem 0;
+            padding: 2rem 0;
+            border-top: 1px solid var(--muted-ink);
+            border-bottom: 1px solid var(--muted-ink);
+            position: relative;
+        }
+
+        .pull-quote::before {
+            content: '"';
+            position: absolute;
+            left: -1rem;
+            top: 1rem;
+            font-size: 5rem;
+            color: var(--magazine-red);
+            opacity: 0.2;
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Editorial Columns */
+        .editorial-columns {
+            column-count: 1;
+            column-gap: 2.5rem;
+        }
+
+        @media (min-width: 1024px) {
+            .editorial-columns { column-count: 2; }
+        }
+
+        /* Card Styles */
+        .capability-card {
+            break-inside: avoid;
+            margin-bottom: 2rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        /* Map Container */
+        #map {
+            height: 500px;
+            width: 100%;
+            border: 2px solid var(--ink);
+        }
+
+        /* Custom Popup Styling */
+        .leaflet-popup-content-wrapper {
+            font-family: 'Newsreader', serif;
+            border-radius: 0;
+        }
+
+        .leaflet-popup-content {
+            margin: 1rem;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        /* Form Styles */
+        .form-input {
+            width: 100%;
+            padding: 0.875rem 0;
+            border: none;
+            border-bottom: 2px solid var(--ink);
+            background: transparent;
+            font-family: 'Newsreader', serif;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-bottom-color: var(--magazine-red);
+        }
+
+        .form-textarea {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid var(--ink);
+            background: transparent;
+            font-family: 'Newsreader', serif;
+            font-size: 1rem;
+            resize: vertical;
+            min-height: 150px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--magazine-red);
+        }
+
+        /* Animations */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Stats Grid */
+        .stat-item {
+            text-align: center;
+            padding: 2rem;
+            border: 1px solid #e0e0e0;
+            background: #fff;
+        }
+
+        .stat-number {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.5rem;
+            font-weight: 900;
+            color: var(--magazine-red);
+            line-height: 1;
+        }
+
+        /* Timeline */
+        .timeline-item {
+            position: relative;
+            padding-left: 2rem;
+            border-left: 2px solid var(--ink);
+            margin-bottom: 2rem;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -6px;
+            top: 0;
+            width: 10px;
+            height: 10px;
+            background: var(--magazine-red);
+            border-radius: 50%;
+        }
+
+        /* Navigation */
+        nav a {
+            position: relative;
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--magazine-red);
+            transition: width 0.3s ease;
+        }
+
+        nav a:hover::after {
+            width: 100%;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Masthead -->
+    <header class="pt-10 pb-4 px-4 sm:px-6 lg:px-8 bg-paper relative z-50">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col items-center border-b-[6px] border-black pb-6 mb-4">
+                <div class="flex justify-between w-full mono mb-4 px-2 text-xs">
+                    <span>Vol. I</span>
+                    <span>No. 001</span>
+                    <span>January 2025</span>
+                </div>
+                <div class="text-center">
+                    <h1 class="text-5xl md:text-7xl lg:text-8xl tracking-tight font-black italic mb-2">BAGAIAN & CO.</h1>
+                    <div class="mono text-sm font-semibold tracking-widest">(PVT-LTD)</div>
+                </div>
+                <div class="w-full text-center mt-4 pt-2 border-t border-black">
+                    <span class="mono text-xs md:text-sm">Precision Engineering • Autonomous Systems • Off-Grid Sovereignty</span>
+                </div>
+            </div>
+            <nav class="flex flex-wrap justify-center gap-8 md:gap-12 mono text-[10px] md:text-xs font-semibold border-t border-black pt-4">
+                <a href="#home" class="hover:text-magazine-red transition-colors">Cover Story</a>
+                <a href="#about" class="hover:text-magazine-red transition-colors">Profile</a>
+                <a href="#capabilities" class="hover:text-magazine-red transition-colors">Capabilities</a>
+                <a href="#projects" class="hover:text-magazine-red transition-colors">Projects</a>
+                <a href="#operations" class="hover:text-magazine-red transition-colors">Global Operations</a>
+                <a href="#contact" class="text-magazine-red">Correspondence</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Cover Story (Hero) -->
+    <section id="home" class="py-12 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto">
+            <div class="time-cover-frame shadow-2xl">
+                <div class="grid lg:grid-cols-12 gap-0">
+                    <div class="lg:col-span-8 p-6 md:p-10 lg:p-12">
+                        <div class="mono text-magazine-red mb-4 font-bold tracking-wider">THE COVER STORY</div>
+                        <h2 class="text-4xl md:text-5xl lg:text-6xl mb-8 leading-tight">
+                            Engineering Resilience in an Age of Fragility
+                        </h2>
+                        <p class="text-lg md:text-xl drop-cap mb-8 text-muted-ink leading-relaxed">
+                            In an era defined by collapsing infrastructure and digital vulnerability, Bagaian & Co. (Pvt-Ltd) delivers what others cannot: complete operational autonomy. From atmospheric water generators extracting life from zero-infrastructure deserts to AI automation stacks that replace entire organizational layers, we engineer sovereignty for clients who cannot afford to fail. Our approach is simple—we build systems that work when everything else doesn't.
+                        </p>
+                        <div class="flex flex-wrap gap-4 mt-8">
+                            <a href="#capabilities" class="btn-primary">Read the Full Report</a>
+                            <a href="#contact" class="btn-secondary">Request Briefing</a>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-4 bg-gray-100 p-6 md:p-8 lg:p-10 border-l-2 border-black">
+                        <div class="mono text-magazine-red mb-6 font-bold border-b border-black pb-2">LATE REPORTS</div>
+                        <div class="space-y-8">
+                            <div>
+                                <div class="mono text-[10px] text-muted-ink mb-1">DECEMBER 2024</div>
+                                <h4 class="text-xl font-bold mb-2">White-Mantis Deployment Reaches Full Operational Capacity</h4>
+                                <p class="text-sm leading-relaxed text-muted-ink">Atmospheric water generation units now producing over 50,000 liters daily across Pakistan's northern highlands.</p>
+                            </div>
+                            <div>
+                                <div class="mono text-[10px] text-muted-ink mb-1">NOVEMBER 2024</div>
+                                <h4 class="text-xl font-bold mb-2">Transylvania Node Expansion Complete</h4>
+                                <p class="text-sm leading-relaxed text-muted-ink">New logistics hub integrates off-grid LLM agents, removing cloud dependency for all European operations.</p>
+                            </div>
+                            <div>
+                                <div class="mono text-[10px] text-muted-ink mb-1">OCTOBER 2024</div>
+                                <h4 class="text-xl font-bold mb-2">Strategic Partnership Announced with Central Asian Logistics Consortium</h4>
+                                <p class="text-sm leading-relaxed text-muted-ink">Multi-year agreement to deploy autonomous systems across remote supply chain corridors.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-20 px-4 sm:px-6 lg:px-8 bg-white">
+        <div class="max-w-7xl mx-auto">
+            <div class="editorial-header">
+                <h2 class="text-3xl md:text-4xl">Company Profile</h2>
+                <div class="mono text-magazine-red font-semibold">Who We Are</div>
+            </div>
+
+            <div class="grid lg:grid-cols-3 gap-12 mb-16">
+                <div class="lg:col-span-2">
+                    <div class="editorial-columns">
+                        <p class="text-lg leading-relaxed mb-6">
+                            <strong class="text-xl">Bagaian & Co. (Pvt-Ltd)</strong> is a privately-held precision engineering firm founded in 2024 with headquarters in Transylvania, Romania, and operational nodes spanning five continents. We specialize in the design, fabrication, and deployment of autonomous systems for organizations operating in high-risk, remote, or infrastructure-poor environments.
+                        </p>
+                        <p class="text-lg leading-relaxed mb-6">
+                            Our team comprises engineers from military research programs, autonomous systems laboratories, and extreme-environment infrastructure projects. We bring together expertise in atmospheric physics, artificial intelligence, mechanical engineering, and operational logistics to deliver turnkey solutions that function independently of existing infrastructure.
+                        </p>
+                        <p class="text-lg leading-relaxed">
+                            Unlike traditional engineering firms, we do not sell products—we deliver outcomes. Every system we deploy is designed, tested, and implemented by our core team, ensuring complete accountability from concept to operational reality. Our clients include government agencies, humanitarian organizations, private security firms, and industrial operators in some of the world's most challenging environments.
+                        </p>
+                    </div>
+                </div>
+                <div class="lg:col-span-1">
+                    <div class="bg-paper border-2 border-black p-6">
+                        <div class="mono text-magazine-red mb-4 font-bold border-b border-black pb-2">KEY FACTS</div>
+                        <div class="space-y-4">
+                            <div class="flex justify-between border-b border-gray-300 pb-2">
+                                <span class="mono text-xs">Founded</span>
+                                <span class="font-semibold">2024</span>
+                            </div>
+                            <div class="flex justify-between border-b border-gray-300 pb-2">
+                                <span class="mono text-xs">Headquarters</span>
+                                <span class="font-semibold">Transylvania, RO</span>
+                            </div>
+                            <div class="flex justify-between border-b border-gray-300 pb-2">
+                                <span class="mono text-xs">Operational Nodes</span>
+                                <span class="font-semibold">12 Countries</span>
+                            </div>
+                            <div class="flex justify-between border-b border-gray-300 pb-2">
+                                <span class="mono text-xs">Team Size</span>
+                                <span class="font-semibold">47 Specialists</span>
+                            </div>
+                            <div class="flex justify-between border-b border-gray-300 pb-2">
+                                <span class="mono text-xs">Projects Delivered</span>
+                                <span class="font-semibold">34+</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="mono text-xs">Legal Structure</span>
+                                <span class="font-semibold">Private Limited</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="stat-item">
+                    <div class="stat-number">127K</div>
+                    <div class="mono text-xs mt-2">Liters Water Generated Daily</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">34</div>
+                    <div class="mono text-xs mt-2">Projects Completed</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">5</div>
+                    <div class="mono text-xs mt-2">Continents Active</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">100%</div>
+                    <div class="mono text-xs mt-2">Operational Success Rate</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pull Quote -->
+    <section class="py-20 bg-paper">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <blockquote class="pull-quote text-center pl-8">
+                Our clients don't want vendors; they want silent partners who deliver outcomes in the shadows of failing systems.
+            </blockquote>
+            <div class="mono text-magazine-red text-center font-semibold tracking-wider">— THE CORPORATE PHILOSOPHY</div>
+        </div>
+    </section>
+
+    <!-- Capabilities Section -->
+    <section id="capabilities" class="py-20 bg-white border-t border-black">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="editorial-header">
+                <h2 class="text-3xl md:text-4xl">Special Report: Core Capabilities</h2>
+                <div class="mono text-magazine-red font-semibold">Technical Dossier</div>
+            </div>
+
+            <div class="editorial-columns">
+                <!-- Capability 01 -->
+                <div class="capability-card">
+                    <div class="mono text-magazine-red mb-3 font-semibold">CAPABILITY // HYDRATION SECURITY</div>
+                    <h3 class="text-3xl md:text-4xl mb-4">The White-Mantis Atmospheric Water Generation System</h3>
+                    <p class="text-lg leading-relaxed mb-6">
+                        The White-Mantis Project represents our flagship capability: atmospheric water generation engineered for complete autonomy in the world's most arid environments. Unlike conventional AWG systems that require consistent humidity and grid power, White-Mantis units operate efficiently in conditions as low as 15% relative humidity, powered entirely by integrated solar and micro-wind hybrid systems.
+                    </p>
+                    <p class="text-lg leading-relaxed mb-6">
+                        Each unit is constructed to military-grade specifications (IP68+ dust and water resistance) and features embedded AI that continuously monitors atmospheric conditions, optimizing condensation cycles in real-time. The modular design allows deployment from single units serving remote outposts to scalable arrays supporting entire communities.
+                    </p>
+                    <div class="bg-paper border-l-4 border-magazine-red p-6 mb-6">
+                        <div class="mono text-xs font-bold mb-4">TECHNICAL SPECIFICATIONS</div>
+                        <ul class="space-y-2 text-sm">
+                            <li><strong>Capacity:</strong> 10–100 liters per day per module (scalable)</li>
+                            <li><strong>Operating Humidity:</strong> 15%–100% relative humidity</li>
+                            <li><strong>Power Source:</strong> Solar + micro-wind hybrid with 7-day battery reserve</li>
+                            <li><strong>Water Quality:</strong> Meets WHO drinking standards, multi-stage filtration</li>
+                            <li><strong>Operating Temperature:</strong> -20°C to +50°C</li>
+                            <li><strong>Dimensions:</strong> 1.2m × 0.8m × 1.8m per module</li>
+                            <li><strong>Maintenance Interval:</strong> Quarterly filter replacement</li>
+                        </ul>
+                    </div>
+                    <p class="text-muted-ink italic border-l-2 border-black pl-4">"Water is not a resource. It's a right we engineer."</p>
+                </div>
+
+                <!-- Capability 02 -->
+                <div class="capability-card">
+                    <div class="mono text-magazine-red mb-3 font-semibold">CAPABILITY // OPERATIONAL AUTONOMY</div>
+                    <h3 class="text-3xl md:text-4xl mb-4">AI Automation & Decision Systems</h3>
+                    <p class="text-lg leading-relaxed mb-6">
+                        Our AI automation division builds end-to-end autonomous systems that replace entire operational layers within organizations. We don't automate individual tasks—we automate complex decision chains. Using custom LLM agents trained on proprietary operational data, combined with robotic process automation and edge computing infrastructure, we create systems that function with zero cloud dependency.
+                    </p>
+                    <p class="text-lg leading-relaxed mb-6">
+                        Every deployment is designed with an "offline-first" architecture, ensuring continued operation even when severed from external networks. This approach is critical for clients operating in sensitive environments where data sovereignty and operational security are paramount. Our systems currently manage logistics flows, manufacturing processes, and security protocols across five continents.
+                    </p>
+                    <div class="bg-paper border-l-4 border-black p-6 mb-6">
+                        <div class="mono text-xs font-bold mb-4">TECHNICAL SPECIFICATIONS</div>
+                        <ul class="space-y-2 text-sm">
+                            <li><strong>Architecture:</strong> Offline-first, zero cloud dependency</li>
+                            <li><strong>Encryption:</strong> AES-256 for data at rest, TLS 1.3 for transit</li>
+                            <li><strong>Workflow Reduction:</strong> Replaces 60–90% of manual processes</li>
+                            <li><strong>Deployment:</strong> Edge computing nodes with local LLM inference</li>
+                            <li><strong>Response Time:</strong> Sub-100ms decision latency</li>
+                            <li><strong>Integration:</strong> Compatible with major industrial protocols</li>
+                        </ul>
+                    </div>
+                    <p class="text-muted-ink italic border-l-2 border-black pl-4">"We don't automate tasks. We automate decisions."</p>
+                </div>
+
+                <!-- Capability 03 -->
+                <div class="capability-card">
+                    <div class="mono text-magazine-red mb-3 font-semibold">CAPABILITY // TURNKEY DELIVERY</div>
+                    <h3 class="text-3xl md:text-4xl mb-4">The 90-Day Deployment Doctrine</h3>
+                    <p class="text-lg leading-relaxed mb-6">
+                        Most complex engineering projects fail not in the design phase, but in the execution—specifically in the handoff between designers, fabricators, and deployment teams. Bagaian & Co. eliminates this failure point by maintaining complete vertical integration. Our engineers are our fabricators, and our fabricators are our deployment specialists.
+                    </p>
+                    <p class="text-lg leading-relaxed mb-6">
+                        This integrated approach enables our 90-Day Deployment Doctrine: from initial requirements analysis to fully operational systems on the ground. We handle every phase in-house—engineering design, material procurement, fabrication, on-site deployment, and operator training. No middlemen, no consultants, no communication breakdowns.
+                    </p>
+                    <div class="bg-paper border-l-4 border-magazine-red p-6 mb-6">
+                        <div class="mono text-xs font-bold mb-4">DEPLOYMENT PHASES</div>
+                        <div class="space-y-3 text-sm">
+                            <div class="timeline-item">
+                                <strong>Days 1–15:</strong> Requirements analysis & system design
+                            </div>
+                            <div class="timeline-item">
+                                <strong>Days 16–45:</strong> Fabrication & in-house testing
+                            </div>
+                            <div class="timeline-item">
+                                <strong>Days 46–75:</strong> Extreme-condition validation
+                            </div>
+                            <div class="timeline-item">
+                                <strong>Days 76–90:</strong> Deployment & operator training
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-muted-ink italic border-l-2 border-black pl-4">"If it doesn't work in the Carpathians at -20°C, it doesn't leave our lab."</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Projects Section -->
+    <section id="projects" class="py-20 bg-paper border-t border-black">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="editorial-header">
+                <h2 class="text-3xl md:text-4xl">Featured Projects</h2>
+                <div class="mono text-magazine-red font-semibold">Case Studies</div>
+            </div>
+
+            <div class="space-y-12">
+                <!-- Project 1 -->
+                <div class="bg-white border-2 border-black p-8 md:p-10 fade-in">
+                    <div class="grid md:grid-cols-4 gap-6">
+                        <div class="md:col-span-1">
+                            <div class="mono text-magazine-red mb-2">PROJECT REF</div>
+                            <div class="font-bold text-lg">WM-PK-001</div>
+                            <div class="mono text-xs text-muted-ink mt-2">MARCH 2024 – PRESENT</div>
+                        </div>
+                        <div class="md:col-span-3">
+                            <h3 class="text-2xl md:text-3xl mb-4">Northern Pakistan Hydration Initiative</h3>
+                            <p class="text-lg leading-relaxed mb-4">
+                                Deployed 42 White-Mantis atmospheric water generation units across Gilgit-Baltistan, Punjab, and Balochistan provinces. The project provides sustainable water access to remote communities, military outposts, and research stations in regions where traditional water infrastructure is impossible to maintain.
+                            </p>
+                            <p class="text-lg leading-relaxed mb-4">
+                                <strong>Impact:</strong> The combined network now generates 127,000 liters of potable water daily, serving approximately 8,500 personnel across 27 locations. All units operate autonomously with zero grid connection, powered entirely by integrated renewable systems.
+                            </p>
+                            <div class="flex flex-wrap gap-2 mt-4">
+                                <span class="mono text-[10px] bg-black text-white px-3 py-1">ATMOSPHERIC WATER</span>
+                                <span class="mono text-[10px] bg-black text-white px-3 py-1">OFF-GRID POWER</span>
+                                <span class="mono text-[10px] bg-black text-white px-3 py-1">REMOTE DEPLOYMENT</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 2 -->
+                <div class="bg-white border-2 border-black p-8 md:p-10 fade-in">
+                    <div class="grid md:grid-cols-4 gap-6">
+                        <div class="md:col-span-1">
+                            <div class="mono text-magazine-red mb-2">PROJECT REF</div>
+                            <div class="font-bold text-lg">AI-RO-003</div>
+                            <div class="mono text-xs text-muted-ink mt-2">JUNE 2024 – PRESENT</div>
+                        </div>
+                        <div class="md:col-span-3">
+                            <h3 class="text-2xl md:text-3xl mb-4">Transylvanian Logistics Automation Hub</h3>
+                            <p class="text-lg leading-relaxed mb-4">
+                                Designed and implemented a fully autonomous logistics management system for a Central European distribution network. The system employs custom LLM agents that make real-time routing, inventory, and resource allocation decisions without human intervention or cloud connectivity.
+                            </p>
+                            <p class="text-lg leading-relaxed mb-4">
+                                <strong>Impact:</strong> Reduced operational staffing requirements by 78% while improving delivery accuracy from 94% to 99.7%. The system processes over 12,000 logistical decisions daily with an average response time of 47 milliseconds. All data remains on-premise, ensuring complete operational security.
+                            </p>
+                            <div class="flex flex-wrap gap-2 mt-4">
+                                <span class="mono text-[10px] bg-black text-white px-3 py-1">AI AUTOMATION</span>
+                                <span class="mono text-[10px] bg-black text-white px-3 py-1">LOGISTICS</span>
+                                <span class="mono text-[10px] bg-black text-white px-3 py-1">EDGE COMPUTING</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 3 -->
+                <div class="bg-white border-2 border-black p-8 md:p-10 fade-in">
+                    <div class="grid md:grid-cols-4 gap-6">
+                        <div class="md:col-span-1">
+                            <div class="mono text-magazine-red mb-2">PROJECT REF</div>
+                            <div class="font-bold text-lg">GRID-CN-RD-01</div>
+                            <div class="mono text-xs text-muted-ink mt-2">SEPTEMBER 2024 – DECEMBER 2024</div>
+                        </div>
+                        <div class="md:col-span-3">
+                            <h3 class="text-2xl md:text-3xl mb-4">Edge-AI Industrial Robotics Research Partnership</h3>
+                            <p class="text-lg leading-relaxed mb-4">
+                                Joint research initiative with a Chinese industrial robotics manufacturer to develop edge-computing AI modules for next-generation manufacturing systems. The project focused on creating AI inference engines capable of running complex quality control and predictive maintenance algorithms directly on robotic hardware.
+                            </p>
+                            <p class="text-lg leading-relaxed mb-4">
+                                <strong>Impact:</strong> Delivered prototype AI modules achieving 98.2% defect detection accuracy with 40ms inference latency on edge hardware. The technology is now entering commercialization phase with anticipated deployment across 15 manufacturing facilities in 2025.
+                            </p>
+                            <div class="flex flex-wrap gap-2 mt-4">
+                                <span class="mono text-[10px] bg-black text-white px-3 py-1">R&D</span>
+                                <span class="mono text-[10px] bg-black text-white px-3 py-1">ROBOTICS</span>
+                                <span class="mono text-[10px] bg-black text-white px-3 py-1">EDGE AI</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 4 -->
+                <div class="bg-white border-2 border-black p-8 md:p-10 fade-in">
+                    <div class="grid md:grid-cols-4 gap-6">
+                        <div class="md:col-span-1">
+                            <div class="mono text-magazine-red mb-2">PROJECT REF</div>
+                            <div class="font-bold text-lg">MICRO-RU-005</div>
+                            <div class="mono text-xs text-muted-ink mt-2">NOVEMBER 2024 – PRESENT</div>
+                        </div>
+                        <div class="md:col-span-3">
+                            <h3 class="text-2xl md:text-3xl mb-4">Arctic Research Microgrid Systems</h3>
+                            <p class="text-lg leading-relaxed mb-4">
+                                Engineering and deployment of integrated power and water microgrids for remote Russian research outposts in the Arctic Circle. Each microgrid combines wind power generation, advanced battery storage, and White-Mantis water units to create completely self-sustaining infrastructure in extreme conditions.
+                            </p>
+                            <p class="text-lg leading-relaxed mb-4">
+                                <strong>Impact:</strong> Four research outposts now operate with complete energy and water independence despite winter temperatures reaching -45°C and 24-hour darkness for three months annually. The systems have maintained 100% operational uptime since deployment.
+                            </p>
+                            <div class="flex flex-wrap gap-2 mt-4">
+                                <span class="mono text-[10px] bg-black text-white px-3 py-1">MICROGRID</span>
+                                <span class="mono text-[10px] bg-black text-white px-3 py-1">EXTREME ENVIRONMENT</span>
+                                <span class="mono text-[10px] bg-black text-white px-3 py-1">ARCTIC</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Global Operations Section -->
+    <section id="operations" class="py-20 bg-white border-t border-black">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="editorial-header">
+                <h2 class="text-3xl md:text-4xl">Global Operations</h2>
+                <div class="mono text-magazine-red font-semibold">Active Deployment Map</div>
+            </div>
+
+            <div class="grid lg:grid-cols-4 gap-8 mb-8">
+                <div class="lg:col-span-1">
+                    <div class="mono text-magazine-red mb-4 font-bold border-b border-black pb-2">OPERATIONAL NODES</div>
+                    <div class="space-y-4 text-sm">
+                        <div class="p-3 bg-paper border border-gray-300">
+                            <div class="mono text-[10px] text-magazine-red font-bold">PAKISTAN</div>
+                            <p class="mt-1">42 White-Mantis units across Gilgit-Baltistan, Punjab, and Balochistan. Primary hydration security hub.</p>
+                        </div>
+                        <div class="p-3 bg-paper border border-gray-300">
+                            <div class="mono text-[10px] text-magazine-red font-bold">ROMANIA</div>
+                            <p class="mt-1">Corporate headquarters. AI automation testing facility and European logistics integration center.</p>
+                        </div>
+                        <div class="p-3 bg-paper border border-gray-300">
+                            <div class="mono text-[10px] text-magazine-red font-bold">UNITED STATES</div>
+                            <p class="mt-1">Autonomous warehouse pilot programs. Operations conducted under strict NDA agreements.</p>
+                        </div>
+                        <div class="p-3 bg-paper border border-gray-300">
+                            <div class="mono text-[10px] text-magazine-red font-bold">CHINA</div>
+                            <p class="mt-1">Joint R&D facility for edge-AI industrial robotics applications. Research partnership phase.</p>
+                        </div>
+                        <div class="p-3 bg-paper border border-gray-300">
+                            <div class="mono text-[10px] text-magazine-red font-bold">RUSSIA</div>
+                            <p class="mt-1">Arctic microgrid deployments for remote research outposts. Extreme environment testing ground.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="lg:col-span-3">
+                    <div id="map"></div>
+                    <p class="text-right mt-4 mono text-[10px] italic text-muted-ink">Note: Specific deployment locations are confidential. Markers indicate approximate operational regions.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Why Us Section -->
+    <section class="py-20 bg-paper border-t border-black">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="editorial-header">
+                <h2 class="text-3xl md:text-4xl">Editorial: Outside the System</h2>
+                <div class="mono text-magazine-red font-semibold">Why Bagaian & Co.</div>
+            </div>
+
+            <div class="grid lg:grid-cols-2 gap-16">
+                <div>
+                    <h3 class="text-3xl mb-6">Most firms play inside the system. We build the systems that replace it.</h3>
+                    <p class="text-lg leading-relaxed mb-6">
+                        Traditional engineering firms are bound by bureaucracy, legacy thinking, quarterly reporting cycles, and the constraints of working within existing paradigms. They optimize what exists rather than imagining what should exist.
+                    </p>
+                    <p class="text-lg leading-relaxed">
+                        Bagaian & Co. operates differently. As a privately-held company with no external shareholders, we make decisions based on engineering excellence, not shareholder expectations. We deploy technologies that others consider unproven because we validate them ourselves. We collaborate across political boundaries because capability knows no borders.
+                    </p>
+                </div>
+                <div>
+                    <div class="space-y-6">
+                        <div class="flex items-start gap-4">
+                            <span class="text-3xl text-magazine-red font-bold">✦</span>
+                            <div>
+                                <h4 class="text-xl font-bold mb-2">Lean, Private Structure</h4>
+                                <p class="text-muted-ink">No shareholders. No board meetings. No quarterly reports. Just pure engineering and rapid deployment.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <span class="text-3xl text-magazine-red font-bold">✦</span>
+                            <div>
+                                <h4 class="text-xl font-bold mb-2">Zero Legacy Thinking</h4>
+                                <p class="text-muted-ink">We use the best tool for any job, regardless of whether it's "proven" in traditional markets. If it works, we deploy it.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <span class="text-3xl text-magazine-red font-bold">✦</span>
+                            <div>
+                                <h4 class="text-xl font-bold mb-2">Geopolitical Agnostic</h4>
+                                <p class="text-muted-ink">We collaborate where capability exists, unrestricted by political constraints or diplomatic considerations.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <span class="text-3xl text-magazine-red font-bold">✦</span>
+                            <div>
+                                <h4 class="text-xl font-bold mb-2">Built for Silence</h4>
+                                <p class="text-muted-ink">Our systems leave no digital exhaust, no branded trace, and no visible footprint. We operate in stealth by design.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pull Quote 2 -->
+    <section class="py-16 bg-white">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <p class="text-2xl md:text-3xl font-serif italic leading-relaxed text-muted-ink">
+                Efficiency isn't speed. It's the total absence of waste—of time, of trust, and of noise. We don't just build systems; we engineer outcomes.
+            </p>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-20 bg-paper border-t border-black">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-white border-2 border-black p-8 md:p-12 shadow-[12px_12px_0px_rgba(196,30,58,0.8)]">
+                <div class="text-center mb-10">
+                    <div class="mono text-magazine-red mb-3 font-semibold tracking-wider">CORRESPONDENCE</div>
+                    <h2 class="text-4xl md:text-5xl mb-4">Initiate Dialogue</h2>
+                    <div class="w-16 h-1 bg-black mx-auto mb-6"></div>
+                    <p class="text-lg text-muted-italic text-muted-ink">To request engineering consultation or project briefing, please submit your inquiry through the secure channel below.</p>
+                </div>
+
+                <form id="contact-form" class="space-y-8">
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div>
+                            <label class="mono text-xs font-semibold block mb-2">CONTACT NAME</label>
+                            <input type="text" class="form-input" placeholder="Full Name / Organization" required>
+                        </div>
+                        <div>
+                            <label class="mono text-xs font-semibold block mb-2">EMAIL ADDRESS</label>
+                            <input type="email" class="form-input" placeholder="email@organization.com" required>
+                        </div>
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div>
+                            <label class="mono text-xs font-semibold block mb-2">ORGANIZATION</label>
+                            <input type="text" class="form-input" placeholder="Company / Agency Name">
+                        </div>
+                        <div>
+                            <label class="mono text-xs font-semibold block mb-2">PROJECT REGION</label>
+                            <input type="text" class="form-input" placeholder="Geographic Area of Operation">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="mono text-xs font-semibold block mb-2">PROJECT SCOPE & REQUIREMENTS</label>
+                        <textarea class="form-textarea" placeholder="Please describe your operational challenge, infrastructure constraints, and desired outcomes..." required></textarea>
+                    </div>
+                    <div class="p-4 bg-gray-100 border border-gray-300 mono text-[10px] leading-relaxed">
+                        <strong class="text-magazine-red">IMPORTANT:</strong> All communications are treated as confidential. We do not respond to unsolicited sales inquiries or partnership proposals without demonstrated operational capacity. Average response time: 3–5 business days.
+                    </div>
+                    <div class="text-center">
+                        <button type="submit" class="btn-primary px-12 py-4 text-sm">
+                            Submit Confidential Inquiry
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-black text-white py-16 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-end border-b border-gray-800 pb-10 mb-10">
+                <div>
+                    <h2 class="text-4xl md:text-5xl font-black tracking-tighter italic mb-3">BAGAIAN & CO.</h2>
+                    <p class="mono text-sm text-gray-500">(PVT-LTD) // EST. 2024</p>
+                    <p class="mono text-xs text-gray-600 mt-2">Precision Engineering Intelligence</p>
+                </div>
+                <div class="text-right mt-8 md:mt-0">
+                    <p class="text-lg font-semibold">Transylvania Base</p>
+                    <p class="mono text-sm text-gray-500">Global Reach. Off-Grid Sovereignty.</p>
+                    <p class="mono text-xs text-magazine-red mt-2">Privately Held. Silent Operations.</p>
+                </div>
+            </div>
+            <div class="flex flex-col md:flex-row justify-between items-center gap-6 mono text-[10px] text-gray-600">
+                <div class="flex gap-6">
+                    <a href="#" class="hover:text-white transition-colors">Privacy Protocol</a>
+                    <a href="#" class="hover:text-white transition-colors">Terms of Engagement</a>
+                    <a href="#" class="hover:text-white transition-colors">Secure Communications</a>
+                </div>
+                <p>&copy; 2025 Bagaian & Co. (Pvt-Ltd). All rights reserved. No part of this publication may be reproduced without written authorization.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Initialize the map
+        const map = L.map('map', {
+            center: [30, 40],
+            zoom: 2,
+            scrollWheelZoom: false,
+            attributionControl: false
+        });
+
+        // Add tile layer (monochrome map for professional look)
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+            maxZoom: 19,
+            subdomains: 'abcd'
+        }).addTo(map);
+
+        // Custom marker icon
+        const createCustomIcon = () => {
+            return L.divIcon({
+                className: 'custom-marker',
+                html: `<div style="
+                    width: 20px;
+                    height: 20px;
+                    background: #c41e3a;
+                    border: 3px solid #fff;
+                    border-radius: 50%;
+                    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+                "></div>`,
+                iconSize: [20, 20],
+                iconAnchor: [10, 10]
+            });
+        };
+
+        // Add markers for operational nodes
+        const locations = [
+            {
+                coords: [35.0, 75.0],
+                name: 'Pakistan',
+                info: '42 White-Mantis units across Gilgit-Baltistan, Punjab, and Balochistan. Primary hydration security hub.'
+            },
+            {
+                coords: [45.9, 25.0],
+                name: 'Romania',
+                info: 'Corporate headquarters. AI automation testing facility and European logistics integration center.'
+            },
+            {
+                coords: [38.0, -97.0],
+                name: 'United States',
+                info: 'Autonomous warehouse pilot programs. Operations conducted under strict NDA agreements.'
+            },
+            {
+                coords: [35.0, 105.0],
+                name: 'China',
+                info: 'Joint R&D facility for edge-AI industrial robotics applications. Research partnership phase.'
+            },
+            {
+                coords: [65.0, 100.0],
+                name: 'Russia',
+                info: 'Arctic microgrid deployments for remote research outposts. Extreme environment testing ground.'
+            }
+        ];
+
+        locations.forEach(loc => {
+            L.marker(loc.coords, { icon: createCustomIcon() })
+                .addTo(map)
+                .bindPopup(`
+                    <div style="min-width: 200px;">
+                        <strong style="font-size: 14px; display: block; margin-bottom: 6px;">${loc.name}</strong>
+                        <p style="font-size: 12px; line-height: 1.4; margin: 0;">${loc.info}</p>
+                    </div>
+                `, {
+                    closeButton: false,
+                    offset: [0, -5]
+                });
+        });
+
+        // Fade in animation on scroll
+        const observerOptions = { threshold: 0.1 };
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+        // Form handling
+        const form = document.getElementById('contact-form');
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const btn = form.querySelector('button');
+            const originalText = btn.textContent;
+            
+            btn.textContent = 'TRANSMITTING...';
+            btn.style.opacity = '0.7';
+            btn.disabled = true;
+
+            setTimeout(() => {
+                btn.textContent = 'INQUIRY RECEIVED';
+                btn.style.backgroundColor = '#2d5a27';
+                btn.style.borderColor = '#2d5a27';
+                btn.style.opacity = '1';
+                
+                setTimeout(() => {
+                    form.reset();
+                    btn.textContent = originalText;
+                    btn.style.backgroundColor = '';
+                    btn.style.borderColor = '';
+                    btn.disabled = false;
+                }, 3000);
+            }, 2000);
+        });
+
+        // Smooth scroll for navigation
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
